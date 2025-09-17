@@ -1,9 +1,9 @@
 package main
 
 import (
-	"net/http"
-
 	"github.com/gin-gonic/gin"
+	
+	"net/http"
 )
 
 type Books struct {
@@ -23,12 +23,22 @@ var books = []Books{
 func main() {
 	r := gin.New()
 
-	r.GET("/books", func (c *gin.Context) {
-		c.JSON(http.StatusOK, books)
-	})
+	r.GET("/books", listBooksHandler)
+	r.POST("/update",CreateBookHandler)
+	r.DELETE("/books/:id", DeleteBooksHandler)
+	
+	r.Run()
+}
 
-	r.POST("/update", func (c *gin.Context) {
-		var book Books
+
+func listBooksHandler(c *gin.Context) {
+	c.JSON(http.StatusOK, books)
+}
+
+
+
+func CreateBookHandler(c *gin.Context) {
+	var book Books
 
 		if err := c.ShouldBindJSON(&book); err != nil {
 				c.JSON(http.StatusBadRequest, gin.H{
@@ -38,10 +48,10 @@ func main() {
 		}
 		books = append(books, book)
 		c.JSON(http.StatusCreated, book)
-		
-	})
-	r.DELETE("/books/:id", func(c *gin.Context){
-		id := c.Param("id")
+}
+
+func DeleteBooksHandler(c *gin.Context) {
+	id := c.Param("id")
 
 		for i, a := range books {
 			if a.ID == id {
@@ -50,7 +60,4 @@ func main() {
 			}
 		}
 		c.Status(http.StatusNoContent)
-	})
-	
-	r.Run()
 }
